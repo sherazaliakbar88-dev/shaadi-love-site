@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Calculator & Shadi Card Studio</title>
+  <style>
+    :root {
+      --bg: #fdf6f8;
+      --surface: #ffffff;
+      --primary: #be123c;
+      --primary-hover: #9f1239;
+      --gold: #b45309;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f1dce2;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(190, 18, 60, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 10px 24px;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 12px 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(190, 18, 60, 0.25);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+      margin-top: 12px;
+    }
+
+    .btn-whatsapp:hover { background: #15803d; }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      margin-top: 10px;
+    }
+
+    /* Love Result */
+    .result-box {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 14px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      text-align: center;
+      display: none;
+    }
+
+    .result-box.show { display: block; }
+
+    .score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .result-names {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #881337;
+    }
+
+    .result-msg {
+      color: #4b5563;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Canvas Preview */
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f9fafb;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed #d1d5db;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Love Calculator & Shadi Card Studio</h1>
+      <p>Free instant love compatibility check & custom wedding invitation maker</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="love">Love Calculator</button>
+      <button class="tab-btn" data-tab="card">Shadi Card Editor</button>
+    </div>
+
+    <!-- LOVE CALCULATOR PANEL -->
+    <section id="love" class="panel active">
+      <div style="max-width: 460px; margin: 0 auto;">
+        <div class="form-group">
+          <label for="name1">Your Name</label>
+          <input type="text" id="name1" placeholder="e.g. Ali" />
+        </div>
+        <div class="form-group">
+          <label for="name2">Partner's Name</label>
+          <input type="text" id="name2" placeholder="e.g. Ayesha" />
+        </div>
+        <button class="btn btn-primary" id="calcBtn">Calculate Love Score</button>
+
+        <div class="result-box" id="loveResult">
+          <div class="result-names" id="resNames"></div>
+          <div class="score" id="resScore">0%</div>
+          <div class="result-msg" id="resMsg"></div>
+          <a id="waLoveShare" class="btn btn-whatsapp" target="_blank" rel="noopener">
+            Share on WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDDING CARD EDITOR PANEL -->
+    <section id="card" class="panel">
+      <div class="grid-2">
+        <div>
+          <div class="form-group">
+            <label for="cardTheme">Card Theme</label>
+            <select id="cardTheme">
+              <option value="royal">Royal Maroon & Gold</option>
+              <option value="emerald">Emerald Nikah & Gold</option>
+              <option value="ivory">Classic Ivory & Bronze</option>
+              <option value="midnight">Midnight Navy & Gold</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="eventTitle">Event Title</label>
+            <input type="text" id="eventTitle" value="Nikah & Walima Ceremony" />
+          </div>
+          <div class="form-group">
+            <label for="groomName">Groom Name</label>
+            <input type="text" id="groomName" value="Muhammad Ali" />
+          </div>
+          <div class="form-group">
+            <label for="brideName">Bride Name</label>
+            <input type="text" id="brideName" value="Ayesha Khan" />
+          </div>
+          <div class="form-group">
+            <label for="eventDate">Date & Time</label>
+            <input type="text" id="eventDate" value="Saturday, 15 August 2026 | 7:00 PM" />
+          </div>
+          <div class="form-group">
+            <label for="eventVenue">Venue</label>
+            <input type="text" id="eventVenue" value="Royal Marquee, Faisalabad" />
+          </div>
+          <div class="form-group">
+            <label for="inviteNote">Short Message</label>
+            <textarea id="inviteNote" rows="2">We joyfully invite you to grace the occasion with your presence and prayers.</textarea>
+          </div>
+          <button class="btn btn-primary" id="downloadCardBtn">Download Card (PNG)</button>
+          <a id="waCardShare" class="btn btn-whatsapp" target="_blank" rel="noopener">
+            Share Invite Text on WhatsApp
+          </a>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="cardCanvas" width="720" height="1000"></canvas>
+          <button class="btn btn-secondary" id="redrawBtn">Refresh Preview</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Built for free hosting on GitHub Pages &bull; 100% client-side
+    </footer>
+  </div>
+
+  <script>
+    // --- TAB SWITCHING ---
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'card') drawCard();
+      });
+    });
+
+    // --- LOVE CALCULATOR ---
+    function getDeterministicScore(a, b) {
+      const pair = [a.trim().toLowerCase(), b.trim().toLowerCase()].sort().join('❤️');
+      let hash = 0;
+      for (let i = 0; i < pair.length; i++) {
+        hash = ((hash << 5) - hash) + pair.charCodeAt(i);
+        hash |= 0;
+      }
+      return 45 + (Math.abs(hash) % 56); // 45% to 100%
+    }
+
+    function getLoveMessage(score) {
+      if (score >= 90) return "MashaAllah! Pure soulmate vibes — Shaadi kab hai?";
+      if (score >= 75) return "Amazing chemistry! Strong bond and endless laughter ahead.";
+      if (score >= 60) return "Great match! A little care and patience makes this unstoppable.";
+      return "Cute spark! Friendship and understanding will make it stronger.";
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      const n1 = document.getElementById('name1').value.trim();
+      const n2 = document.getElementById('name2').value.trim();
+      if (!n1 || !n2) {
+        alert('Please enter both names!');
+        return;
+      }
+
+      const score = getDeterministicScore(n1, n2);
+      const msg = getLoveMessage(score);
+
+      document.getElementById('resNames').textContent = `${n1} + ${n2}`;
+      document.getElementById('resScore').textContent = `${score}%`;
+      document.getElementById('resMsg').textContent = msg;
+      document.getElementById('loveResult').classList.add('show');
+
+      const shareText = `❤️ Love Calculator Result ❤️\n${n1} + ${n2} = ${score}%\n"${msg}"\nCheck yours here: ${window.location.href}`;
+      document.getElementById('waLoveShare').href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    });
+
+    // --- WEDDING CARD EDITOR ---
+    const canvas = document.getElementById('cardCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const themes = {
+      royal: {
+        bg1: '#4c0519', bg2: '#881337',
+        border: '#f5c542', title: '#fde68a',
+        names: '#ffffff', text: '#fce7f3', accent: '#f5c542'
+      },
+      emerald: {
+        bg1: '#064e3b', bg2: '#065f46',
+        border: '#e5b94c', title: '#fef08a',
+        names: '#ffffff', text: '#d1fae5', accent: '#e5b94c'
+      },
+      ivory: {
+        bg1: '#fffbeb', bg2: '#fef3c7',
+        border: '#b45309', title: '#92400e',
+        names: '#451a03', text: '#78350f', accent: '#b45309'
+      },
+      midnight: {
+        bg1: '#0f172a', bg2: '#1e293b',
+        border: '#eab308', title: '#fde047',
+        names: '#f8fafc', text: '#cbd5e1', accent: '#eab308'
+      }
+    };
+
+    function wrapText(text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currY);
+          line = words[n] + ' ';
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, currY);
+    }
+
+    function drawCard() {
+      const t = themes[document.getElementById('cardTheme').value];
+      const title = document.getElementById('eventTitle').value || 'Wedding Invitation';
+      const groom = document.getElementById('groomName').value || 'Groom';
+      const bride = document.getElementById('brideName').value || 'Bride';
+      const date = document.getElementById('eventDate').value || '';
+      const venue = document.getElementById('eventVenue').value || '';
+      const note = document.getElementById('inviteNote').value || '';
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, t.bg1);
+      grad.addColorStop(1, t.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Double decorative border
+      ctx.strokeStyle = t.border;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+
+      ctx.textAlign = 'center';
+
+      // Bismillah / Top Greeting
+      ctx.fillStyle = t.title;
+      ctx.font = 'italic 26px Georgia, serif';
+      ctx.fillText('Bismillah-ir-Rahman-ir-Rahim', canvas.width / 2, 130);
+
+      // Event Title
+      ctx.fillStyle = t.accent;
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.fillText(title.toUpperCase(), canvas.width / 2, 200);
+
+      // Divider
+      ctx.beginPath();
+      ctx.moveTo(220, 230);
+      ctx.lineTo(500, 230);
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Groom & Bride Names
+      ctx.fillStyle = t.names;
+      ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillText(groom, canvas.width / 2, 360);
+
+      ctx.fillStyle = t.title;
+      ctx.font = 'italic 42px Georgia, serif';
+      ctx.fillText('&', canvas.width / 2, 425);
+
+      ctx.fillStyle = t.names;
+      ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillText(bride, canvas.width / 2, 495);
+
+      // Invite note
+      ctx.fillStyle = t.text;
+      ctx.font = '24px Georgia, serif';
+      wrapText(note, canvas.width / 2, 585, 560, 34);
+
+      // Date & Venue box
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(90, 710, 540, 150);
+
+      ctx.fillStyle = t.title;
+      ctx.font = 'bold 24px Georgia, serif';
+      ctx.fillText(date, canvas.width / 2, 768);
+
+      ctx.fillStyle = t.names;
+      ctx.font = '24px Georgia, serif';
+      wrapText(venue, canvas.width / 2, 818, 490, 32);
+
+      // Footer
+      ctx.fillStyle = t.text;
+      ctx.font = 'italic 20px Georgia, serif';
+      ctx.fillText('Looking forward to celebrating with you!', canvas.width / 2, 915);
+
+      // Update WhatsApp Share text
+      const waText = `✨ *${title}* ✨\n\n*${groom} & ${bride}*\n\n${note}\n\n📅 ${date}\n📍 ${venue}`;
+      document.getElementById('waCardShare').href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+    }
+
+    ['cardTheme', 'eventTitle', 'groomName', 'brideName', 'eventDate', 'eventVenue', 'inviteNote'].forEach(id => {
+      document.getElementById(id).addEventListener('input', drawCard);
+    });
+
+    document.getElementById('redrawBtn').addEventListener('click', drawCard);
+
+    document.getElementById('downloadCardBtn').addEventListener('click', () => {
+      drawCard();
+      const link = document.createElement('a');
+      link.download = 'shadi-card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Initial render
+    drawCard();
+  </script>
+</body>
+</html>
